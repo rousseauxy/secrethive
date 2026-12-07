@@ -16,9 +16,9 @@
     <PackageVersion Include="Microsoft.Extensions.Identity.Core" Version="10.0.15" />
     <!-- Not used directly: the SQL client brings 9.0.11, open to CVE-2026-84008 and CVE-2026-70162. See the SQL Server project. -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
-    <PackageVersion Include="xunit.v3" Version="4.0.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <!-- Manifests and host profiles are YAML; the same version as the sibling applications. -->
-    <PackageVersion Include="YamlDotNet" Version="18.1.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.1" />
   </ItemGroup>
 </Project>
