@@ -115,12 +115,12 @@ public sealed class ProviderTokenTests : IAsyncLifetime
     {
         using var job = With(_ci.CreateAccessToken(Audience, Job()));
 
-        Assert.Equal("generated-shop-value", JsonDocument.Parse(await job.GetStringAsync("/api/v1/vaults/shop/secrets/deploy-token/value")).RootElement.GetProperty("value").GetString());
+        Assert.Equal("generated-shop-value", JsonElement.Parse(await job.GetStringAsync("/api/v1/vaults/shop/secrets/deploy-token/value")).GetProperty("value").GetString());
         var read = Assert.Single(await Audit("secret.value.read"));
         Assert.Equal(("ci:repo:acme/shop:ref:refs/heads/main", "shop", "deploy-token", "api"), (read.Principal, read.Vault, read.Secret, read.Via));
 
         // It sees the one vault its group has a role in; the other does not exist for it.
-        Assert.Equal(["shop"], JsonDocument.Parse(await job.GetStringAsync("/api/v1/vaults")).RootElement.EnumerateArray().Select(vault => vault.GetProperty("name").GetString()));
+        Assert.Equal(["shop"], JsonElement.Parse(await job.GetStringAsync("/api/v1/vaults")).EnumerateArray().Select(vault => vault.GetProperty("name").GetString()));
         Assert.Equal(HttpStatusCode.NotFound, (await job.GetAsync("/api/v1/vaults/billing/secrets/deploy-token/value")).StatusCode);
 
         // The group reads values; it does not change them, and a token is never an administrator of anything.
@@ -230,7 +230,7 @@ public sealed class ProviderTokenTests : IAsyncLifetime
         // Neither people nor tokens: there would be nothing it is for.
         Assert.Equal(HttpStatusCode.BadRequest, (await _admin.PutAsJsonAsync("/api/v1/providers/idle", new { authority = _ci.Authority, enabled = false })).StatusCode);
 
-        var listed = JsonDocument.Parse(await _admin.GetStringAsync("/api/v1/providers")).RootElement.EnumerateArray().Single();
+        var listed = JsonElement.Parse(await _admin.GetStringAsync("/api/v1/providers")).EnumerateArray().Single();
         Assert.Equal((true, false, Audience, "repository_owner=acme"), (
             listed.GetProperty("acceptApiTokens").GetBoolean(),
             listed.GetProperty("enabled").GetBoolean(),

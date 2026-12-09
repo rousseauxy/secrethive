@@ -104,7 +104,7 @@ public sealed class OnePasswordConnectTests : IAsyncLifetime
     private static async Task<JsonElement> Json(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
+        return JsonElement.Parse(await response.Content.ReadAsStringAsync());
     }
 
     private async Task<List<AuditEvent>> ReadsAsync()

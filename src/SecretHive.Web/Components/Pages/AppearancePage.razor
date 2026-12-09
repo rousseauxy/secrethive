@@ -122,7 +122,16 @@
     {
         if (firstRender)
         {
-            chosen = await Js.InvokeAsync<string>("secretHive.theme");
+            try
+            {
+                chosen = await Js.InvokeAsync<string>("secretHive.theme");
+            }
+            catch (JSDisconnectedException)
+            {
+                // The tab closed before the first render finished: nothing left to show it to.
+                return;
+            }
+
             StateHasChanged();
         }
     }

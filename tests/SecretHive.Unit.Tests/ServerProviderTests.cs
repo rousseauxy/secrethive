@@ -85,7 +85,7 @@ public sealed class ServerProviderTests : IAsyncLifetime
         // The host's own identity, set up the way a script would: a name, a role in each vault, and a key.
         var identity = await _admin.PutAsJsonAsync("/api/v1/service-identities/stack-web-1-shop", new { description = "the shop stack on web-1" });
         Assert.Equal(HttpStatusCode.Created, identity.StatusCode);
-        _jobKey = System.Text.Json.JsonDocument.Parse(await identity.Content.ReadAsStringAsync()).RootElement.GetProperty("key").GetInt32();
+        _jobKey = System.Text.Json.JsonElement.Parse(await identity.Content.ReadAsStringAsync()).GetProperty("key").GetInt32();
         Assert.Equal(HttpStatusCode.OK, (await _admin.PutAsJsonAsync("/api/v1/service-identities/stack-web-1-shop", new { })).StatusCode);
         foreach (var vault in new[] { "shop-prod", "mail" })
         {
@@ -94,7 +94,7 @@ public sealed class ServerProviderTests : IAsyncLifetime
 
         var made = await _admin.PostAsJsonAsync("/api/v1/service-identities/stack-web-1-shop/keys", new { label = "deploy on web-1", days = 30 });
         Assert.Equal(HttpStatusCode.OK, made.StatusCode);
-        _key = System.Text.Json.JsonDocument.Parse(await made.Content.ReadAsStringAsync()).RootElement.GetProperty("key").GetString()!;
+        _key = System.Text.Json.JsonElement.Parse(await made.Content.ReadAsStringAsync()).GetProperty("key").GetString()!;
 
         _stack = new Stack(Manifest);
         File.WriteAllText(Path.Combine(_stack.Root, "server.key"), _key + "\n");
@@ -327,7 +327,7 @@ public sealed class ServerProviderTests : IAsyncLifetime
         // A second key, limited to a network: it works from nowhere else, and the first key is untouched.
         var limited = await _admin.PostAsJsonAsync("/api/v1/service-identities/stack-web-1-shop/keys", new { label = "from the lan", networks = new[] { "192.0.2.0/24" } });
         Assert.Equal(HttpStatusCode.OK, limited.StatusCode);
-        var limitedKey = System.Text.Json.JsonDocument.Parse(await limited.Content.ReadAsStringAsync()).RootElement.GetProperty("key").GetString()!;
+        var limitedKey = System.Text.Json.JsonElement.Parse(await limited.Content.ReadAsStringAsync()).GetProperty("key").GetString()!;
         using var elsewhere = _factory.CreateClient();
         elsewhere.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", limitedKey);
         Assert.Equal(HttpStatusCode.Unauthorized, (await elsewhere.GetAsync("/api/v1/vaults")).StatusCode);
@@ -375,7 +375,7 @@ public sealed class ServerProviderTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NoContent, (await _admin.PutAsJsonAsync("/api/v1/vaults/shop-new/access", new { user = "mover", role = "SecretsOfficer" })).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await _admin.PutAsJsonAsync("/api/v1/vaults/mail/access", new { user = "mover", role = "SecretsUser" })).StatusCode);
         var made = await _admin.PostAsJsonAsync("/api/v1/service-identities/mover/keys", new { label = "one move", days = 1 });
-        var key = System.Text.Json.JsonDocument.Parse(await made.Content.ReadAsStringAsync()).RootElement.GetProperty("key").GetString()!;
+        var key = System.Text.Json.JsonElement.Parse(await made.Content.ReadAsStringAsync()).GetProperty("key").GetString()!;
 
         var stack = new Stack(MovingManifest) { Server = _stack.Server };
         var keyFile = Path.Combine(stack.Root, "officer.key");
@@ -393,7 +393,7 @@ public sealed class ServerProviderTests : IAsyncLifetime
         var response = await _admin.GetAsync(new Uri($"/api/v1/vaults/{path}", UriKind.Relative));
         return response.StatusCode == HttpStatusCode.NotFound
             ? null
-            : System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.GetProperty("value").GetString();
+            : System.Text.Json.JsonElement.Parse(await response.Content.ReadAsStringAsync()).GetProperty("value").GetString();
     }
 
     [Fact]
@@ -522,7 +522,7 @@ public sealed class ServerProviderTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NoContent, (await _admin.PutAsJsonAsync("/api/v1/vaults/shop-prod/access", new { user = "mover", role = "SecretsOfficer" })).StatusCode);
         var made = await _admin.PostAsJsonAsync("/api/v1/service-identities/mover/keys", new { label = "one move", days = 1 });
         var officer = Path.Combine(_stack.Root, "officer.key");
-        System.IO.File.WriteAllText(officer, System.Text.Json.JsonDocument.Parse(await made.Content.ReadAsStringAsync()).RootElement.GetProperty("key").GetString() + "\n");
+        System.IO.File.WriteAllText(officer, System.Text.Json.JsonElement.Parse(await made.Content.ReadAsStringAsync()).GetProperty("key").GetString() + "\n");
 
         Expect(App.Ok, "bundle", "push", "shop", "--host", "web-1", "--dry-run", "--server-key", officer);
         Assert.Contains("create     shop-prod/site  parts: certificate, pfx, pfx-password", _stack.Output.ToString());
@@ -531,7 +531,7 @@ public sealed class ServerProviderTests : IAsyncLifetime
 
         // What the server made is the same certificate, read from the parts, with the parts under their file names.
         var listing = await _admin.GetStringAsync("/api/v1/vaults/shop-prod/secrets");
-        var listed = System.Text.Json.JsonDocument.Parse(listing).RootElement.EnumerateArray().Single(entry => entry.GetProperty("name").GetString() == "site");
+        var listed = System.Text.Json.JsonElement.Parse(listing).EnumerateArray().Single(entry => entry.GetProperty("name").GetString() == "site");
         Assert.Equal("Certificate", listed.GetProperty("kind").GetString());
         Assert.Equal(_site.Thumbprint, listed.GetProperty("certificate").GetProperty("thumbprint").GetString());
         Assert.Contains("site.pfx", listing, StringComparison.Ordinal);

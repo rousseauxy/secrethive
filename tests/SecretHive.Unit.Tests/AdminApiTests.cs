@@ -47,7 +47,7 @@ public sealed class AdminApiTests : IDisposable
     }
 
     private static async Task<JsonElement> Json(HttpResponseMessage response) =>
-        JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        JsonElement.Parse(await response.Content.ReadAsStringAsync());
 
     private async Task<List<(string Code, string Severity, string? Detail)>> AuditAsync() =>
         [.. (await Json(await _admin.GetAsync("/api/v1/audit?take=200"))).EnumerateArray()
