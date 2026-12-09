@@ -31,7 +31,7 @@ deploy/Dockerfile                       the command's image
 
 ## Building and testing
 
-.NET 10 SDK (`global.json` says which). From the root:
+.NET 11 SDK (`global.json` says which). From the root:
 
 ```sh
 dotnet build -c Release

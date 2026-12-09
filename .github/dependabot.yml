@@ -1,7 +1,7 @@
 # Dependency updates for this repository (GitHub Dependabot). The sibling apps on the private forge use Renovate
 # with the same rules: the .NET runtime, its images, the SDK and the Microsoft packages released with it move
-# together in one pull request; long-term releases only, so no .NET majors (the move to .NET 12 in Nov 2027 is a
-# hand-made pull request that also moves <TargetFramework>); everything else as one weekly pull request per
+# together in one pull request; no .NET majors from here (a major also moves <TargetFramework>, so .NET 11 in
+# Dec 2026 and .NET 12 in Nov 2027 are hand-made pull requests); everything else as one weekly pull request per
 # ecosystem. Nothing merges itself.
 version: 2
 updates:

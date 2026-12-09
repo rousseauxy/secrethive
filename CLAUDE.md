@@ -20,7 +20,7 @@
 
 ## Toolchain
 
-- .NET 10 SDK (see `global.json`), nullable and implicit usings on, warnings are errors.
+- .NET 11 SDK (see `global.json`), nullable and implicit usings on, warnings are errors.
 - xUnit v3 on Microsoft.Testing.Platform; `dotnet test` from the root.
 - The Linux-only tests (`UnixHostFilesTests`) need root. Run them in the SDK container before claiming anything
   about ownership, modes or atomicity; on Windows they are skipped, and a skipped test proves nothing.
