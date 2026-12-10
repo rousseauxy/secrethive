@@ -62,7 +62,7 @@ public sealed class KeyRotationTests : IDisposable
     }
 
     private static async Task<string?> Value(HttpClient client, string path) =>
-        JsonDocument.Parse(await client.GetStringAsync(path)).RootElement.GetProperty("value").GetString();
+        JsonElement.Parse(await client.GetStringAsync(path)).GetProperty("value").GetString();
 
     private static async Task<T> With<T>(WebApplicationFactory<SecretHive.Web.ServerMarker> server, Func<IServiceProvider, Task<T>> act)
     {
@@ -88,7 +88,7 @@ public sealed class KeyRotationTests : IDisposable
             await admin.PutAsJsonAsync("/api/v1/vaults/shop/secrets/token", new { value = "generated-one" });
             await admin.PutAsJsonAsync("/api/v1/vaults/shop/secrets/token", new { value = "generated-two", fields = new[] { new { name = "pin", value = "generated-pin", sensitive = true } } });
             await admin.PutAsJsonAsync("/api/v1/providers/idp", new { authority = "https://auth.example.org/o/secrethive", clientId = "client-1", clientSecret = "generated-client-secret", enabled = false });
-            backupName = JsonDocument.Parse(await (await admin.PostAsync("/api/v1/backups", null)).Content.ReadAsStringAsync()).RootElement.GetProperty("name").GetString()!;
+            backupName = JsonElement.Parse(await (await admin.PostAsync("/api/v1/backups", null)).Content.ReadAsStringAsync()).GetProperty("name").GetString()!;
             Assert.Equal([oldId], await With(server, services => services.GetRequiredService<SecretHiveDbContext>().Versions.Select(version => version.DataKeyId).Distinct().ToListAsync()));
         }
 
@@ -109,7 +109,7 @@ public sealed class KeyRotationTests : IDisposable
             Assert.Equal("generated-two", await Value(admin, "/api/v1/vaults/shop/secrets/token/value"));
             Assert.Equal("generated-pin", await Value(admin, "/api/v1/vaults/shop/secrets/token/fields/pin"));
             Assert.Equal([newId], await With(server, services => services.GetRequiredService<SecretHiveDbContext>().Versions.Select(version => version.DataKeyId).Distinct().ToListAsync()));
-            Assert.Equal(newId, JsonDocument.Parse(await admin.GetStringAsync("/health")).RootElement.GetProperty("masterKey").GetString());
+            Assert.Equal(newId, JsonElement.Parse(await admin.GetStringAsync("/health")).GetProperty("masterKey").GetString());
 
             var rotated = Assert.Single(await With(server, services => services.GetRequiredService<SecretHiveDbContext>().Audit.Where(row => row.Code == "keyring.rotated").ToListAsync()));
             Assert.Equal((AuditSeverity.Security, $"from={oldId} to={newId} versions=2"), (rotated.Severity, rotated.Detail));

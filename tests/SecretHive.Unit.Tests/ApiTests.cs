@@ -42,7 +42,7 @@ public sealed class ApiTests : IDisposable
         });
 
     private static async Task<JsonElement> Json(HttpResponseMessage response) =>
-        JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        JsonElement.Parse(await response.Content.ReadAsStringAsync());
 
     [Fact]
     public async Task Health_is_open_and_everything_else_needs_the_token()
@@ -103,17 +103,17 @@ public sealed class ApiTests : IDisposable
 
         // The trail, newest first: who, what, which slot. Never a value.
         var audit = await _admin.GetStringAsync("/api/v1/audit");
-        var codes = JsonDocument.Parse(audit).RootElement.EnumerateArray().Select(row => row.GetProperty("code").GetString()).ToList();
+        var codes = JsonElement.Parse(audit).EnumerateArray().Select(row => row.GetProperty("code").GetString()).ToList();
         Assert.Equal(
             ["secret.value.read", "secret.restored", "secret.deleted", "secret.value.read", "secret.value.read", "secret.created", "vault.created"],
             codes);
         Assert.Contains("\"slot\":\"field:recovery-code\"", audit);
         Assert.Contains("\"principal\":\"bootstrap-token\"", audit);
-        var ofVault = JsonDocument.Parse(await _admin.GetStringAsync("/api/v1/vaults/shop-prod/audit")).RootElement;
-        var ofSecret = JsonDocument.Parse(await _admin.GetStringAsync("/api/v1/vaults/shop-prod/audit?secret=app-registration&take=2")).RootElement;
+        var ofVault = JsonElement.Parse(await _admin.GetStringAsync("/api/v1/vaults/shop-prod/audit"));
+        var ofSecret = JsonElement.Parse(await _admin.GetStringAsync("/api/v1/vaults/shop-prod/audit?secret=app-registration&take=2"));
         Assert.Equal(7, ofVault.GetArrayLength());
         Assert.Equal(2, ofSecret.GetArrayLength());
-        Assert.Empty(JsonDocument.Parse(await _admin.GetStringAsync("/api/v1/vaults/other/audit")).RootElement.EnumerateArray());
+        Assert.Empty(JsonElement.Parse(await _admin.GetStringAsync("/api/v1/vaults/other/audit")).EnumerateArray());
         Assert.DoesNotContain("generated-", audit);
     }
 
@@ -126,7 +126,7 @@ public sealed class ApiTests : IDisposable
         {
             var response = await request;
             var body = await response.Content.ReadAsStringAsync();
-            return (response.StatusCode, JsonDocument.Parse(body).RootElement.GetProperty("code").GetString(), body);
+            return (response.StatusCode, JsonElement.Parse(body).GetProperty("code").GetString(), body);
         }
 
         var duplicate = await Problem(_admin.PutAsJsonAsync("/api/v1/vaults/SHOP-PROD", new { }));

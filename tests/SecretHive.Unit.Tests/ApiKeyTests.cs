@@ -99,7 +99,7 @@ public sealed class ApiKeyTests : IAsyncLifetime
     }
 
     private static async Task<string?> ValueOf(HttpResponseMessage response) =>
-        JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.GetProperty("value").GetString();
+        JsonElement.Parse(await response.Content.ReadAsStringAsync()).GetProperty("value").GetString();
 
     [Fact]
     public async Task A_key_acts_as_its_owner_and_the_read_is_on_record_under_the_owners_name()
@@ -113,7 +113,7 @@ public sealed class ApiKeyTests : IAsyncLifetime
         // In the other vault its owner is a Reader: it sees what exists and reads no value.
         Assert.Equal(HttpStatusCode.OK, (await job.GetAsync("/api/v1/vaults/billing/secrets")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await job.GetAsync("/api/v1/vaults/billing/secrets/token/value")).StatusCode);
-        Assert.Equal(["billing", "shop"], JsonDocument.Parse(await job.GetStringAsync("/api/v1/vaults")).RootElement.EnumerateArray().Select(vault => vault.GetProperty("name").GetString()));
+        Assert.Equal(["billing", "shop"], JsonElement.Parse(await job.GetStringAsync("/api/v1/vaults")).EnumerateArray().Select(vault => vault.GetProperty("name").GetString()));
 
         // A key manages nothing: no vaults, no whole audit trail, no keys.
         Assert.Equal(HttpStatusCode.Forbidden, (await job.PutAsJsonAsync("/api/v1/vaults/mine", new { })).StatusCode);

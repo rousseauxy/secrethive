@@ -131,7 +131,7 @@ public sealed class ObservabilityTests : IAsyncLifetime
         Assert.All(rows, row => Assert.Equal((AuditSeverity.Security, "stack-web-1-shop"), (row.Severity, row.Principal)));
 
         // The health probe counts it, without saying what it was.
-        var health = JsonDocument.Parse(await _factory.CreateClient().GetStringAsync("/health")).RootElement;
+        var health = JsonElement.Parse(await _factory.CreateClient().GetStringAsync("/health"));
         Assert.InRange(health.GetProperty("securityEvents24h").GetInt32(), 1, 2);
     }
 
